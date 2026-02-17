@@ -171,6 +171,11 @@ server = Server()
                 name="GOOGLE_PLACES_API_KEY",
                 description="Google Places API Key",
                 required=True
+            ),
+            EnvVar(
+                name="GOOGLE_API_KEY",
+                description="Google API Key",
+                required=True
             )
         ],
         framework="LangGraph"
@@ -192,7 +197,7 @@ server = Server()
 async def doctor_finder_agent_wrapper(
     input: Message,
     context: RunContext,
-    # trajectory: Annotated[TrajectoryExtensionServer, TrajectoryExtensionSpec()],
+    trajectory: Annotated[TrajectoryExtensionServer, TrajectoryExtensionSpec()],
     llm: Annotated[
         LLMServiceExtensionServer, 
         LLMServiceExtensionSpec.single_demand(
@@ -214,7 +219,7 @@ async def doctor_finder_agent_wrapper(
         yield AgentMessage(text="No input provided.")
         return
     
-    # yield trajectory.trajectory_metadata(title="User Query", content=f"Received: '{prompt}'")
+    yield trajectory.trajectory_metadata(title="User Query", content=f"Received: '{prompt}'")
 
     if llm and llm.data and llm.data.llm_fulfillments:
         llm_config = llm.data.llm_fulfillments.get("default")
@@ -231,10 +236,15 @@ async def doctor_finder_agent_wrapper(
         yield AgentMessage(text="GOOGLE_PLACES_API_KEY is required.")
         return
     
-    # yield trajectory.trajectory_metadata(title="Agent Setup", content="Initializing HealthcareResearchAgent with Google search")
+    google_api_key = os.environ.get("GOOGLE_API_KEY")
+    if not google_api_key:
+        yield AgentMessage(text="GOOGLE_API_KEY is required.")
+        return
+    
+    yield trajectory.trajectory_metadata(title="Agent Setup", content="Initializing HealthcareResearchAgent with Google search")
     
     agent = DoctorFinderAgent(
-        google_api_key=llm_config.api_key,
+        google_api_key=google_api_key,
         google_places_api_key=google_places_api_key,
         model=llm_config.api_model or "gemini-3-flash-preview"
     )
