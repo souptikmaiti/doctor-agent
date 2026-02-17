@@ -54,8 +54,9 @@ def fetch_doctors(state: AgentState) -> AgentState:
 # Node 2: Format response using Gemini
 def format_response(state: AgentState) -> AgentState:
     """Format the doctors data into user-friendly response using Gemini."""
+
     llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", temperature=0.7)
-    
+        
     prompt = f"""
     You are a helpful medical assistant. Based on the following doctor search results, 
     provide a clear, friendly, and well-formatted response to the user.
@@ -76,9 +77,22 @@ def format_response(state: AgentState) -> AgentState:
     messages = [HumanMessage(content=prompt)]
     ai_response = llm.invoke(messages)
     
+    # Extract text from response
+    response_text = ""
+    if hasattr(ai_response, 'content'):
+        content = ai_response.content
+        # If content is a list of dicts with 'text' field
+        if isinstance(content, list):
+            for item in content:
+                if isinstance(item, dict) and 'text' in item:
+                    response_text += item['text']
+        # If content is already a string
+        elif isinstance(content, str):
+            response_text = content
+    
     return {
         **state,
-        "response": ai_response.content
+        "response": response_text
     }
 
 # Build the graph

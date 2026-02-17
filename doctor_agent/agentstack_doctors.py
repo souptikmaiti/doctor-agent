@@ -118,9 +118,22 @@ class DoctorFinderAgent:
         messages = [HumanMessage(content=prompt)]
         ai_response = self.llm.invoke(messages)
         
+        # Extract text from response
+        response_text = ""
+        if hasattr(ai_response, 'content'):
+            content = ai_response.content
+            # If content is a list of dicts with 'text' field
+            if isinstance(content, list):
+                for item in content:
+                    if isinstance(item, dict) and 'text' in item:
+                        response_text += item['text']
+            # If content is already a string
+            elif isinstance(content, str):
+                response_text = content
+        
         return {
             **state,
-            "response": ai_response.content
+            "response": response_text
         }
     
     def _create_graph(self):
