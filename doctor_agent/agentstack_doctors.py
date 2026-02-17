@@ -185,12 +185,11 @@ server = Server()
 async def doctor_finder_agent_wrapper(
     input: Message,
     context: RunContext,
-    trajectory: Annotated[TrajectoryExtensionServer, TrajectoryExtensionSpec()],
-    citation: Annotated[CitationExtensionServer, CitationExtensionSpec()],
+    # trajectory: Annotated[TrajectoryExtensionServer, TrajectoryExtensionSpec()],
     llm: Annotated[
         LLMServiceExtensionServer, 
         LLMServiceExtensionSpec.single_demand(
-            suggested=("google/gemini-3-flash-preview",)
+            suggested=("gemini:gemini-3-flash-preview",)
         )
     ],
 ):
@@ -199,7 +198,7 @@ async def doctor_finder_agent_wrapper(
     Agent to find doctors in India using Google Places API.
     """
 
-    await context.store(input)
+    # await context.store(input)
     prompt = get_message_text(input)
     logger.info(f"Received prompt: {prompt}")
     print(f"Received prompt: {prompt}")
@@ -208,7 +207,7 @@ async def doctor_finder_agent_wrapper(
         yield AgentMessage(text="No input provided.")
         return
     
-    yield trajectory.trajectory_metadata(title="User Query", content=f"Received: '{prompt}'")
+    # yield trajectory.trajectory_metadata(title="User Query", content=f"Received: '{prompt}'")
 
     if llm and llm.data and llm.data.llm_fulfillments:
         llm_config = llm.data.llm_fulfillments.get("default")
@@ -225,7 +224,7 @@ async def doctor_finder_agent_wrapper(
         yield AgentMessage(text="GOOGLE_PLACES_API_KEY is required.")
         return
     
-    yield trajectory.trajectory_metadata(title="Agent Setup", content="Initializing HealthcareResearchAgent with Google search")
+    # yield trajectory.trajectory_metadata(title="Agent Setup", content="Initializing HealthcareResearchAgent with Google search")
     
     agent = DoctorFinderAgent(
         google_api_key=llm_config.api_key,
@@ -240,9 +239,5 @@ async def doctor_finder_agent_wrapper(
 def run():
     server.run(
         host="127.0.0.1", 
-        port=8000, 
-        context_store=PlatformContextStore(),
-        configure_logger=False,  # Don't let server override our logging config
-        log_level="debug",
-        access_log=True
+        port=8000
     )
