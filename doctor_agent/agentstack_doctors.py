@@ -43,10 +43,17 @@ class DoctorFinderAgent:
         Args:
             google_api_key: Google API key for Gemini
             google_places_api_key: Google Places API key
-            model: Gemini model to use
+            model: Gemini model to use (e.g., 'gemini-3-flash-preview')
         """
         self.google_api_key = google_api_key
         self.google_places_api_key = google_places_api_key
+        
+        # Strip 'gemini:models/' prefix if present
+        if model.startswith("gemini:models/"):
+            model = model.replace("gemini:models/", "models/")
+        elif model.startswith("gemini:"):
+            model = model.replace("gemini:", "")
+        
         self.model = model
         self.llm = ChatGoogleGenerativeAI(
             model=self.model,
